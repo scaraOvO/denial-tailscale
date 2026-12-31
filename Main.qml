@@ -245,7 +245,7 @@ ApplicationWindow{
            Entry{sym:"arrow-up-right";label:"管理控制台";onClicked:api.browse("https://login.tailscale.com/admin/machines")}
            Entry{sym:"key-round";label:"权限与安全";onClicked:info("权限与安全","连接和设置由系统的 tailscaled 管理。需要时会弹出系统授权。\n\n文件传输仅使用当前用户权限。若系统拒绝访问，可由管理员选择是否执行 sudo tailscale set --operator=$USER。该操作会授予用户持久的 Tailscale 管理权限。")}
          }
-         Note{text:"DenTail 1.0.1  ·  非官方客户端\nTailscale "+(s.version||"未检测到")}
+         Note{text:"DenTail 1.1.0  ·  非官方客户端\nTailscale "+(s.version||"未检测到")}
        }
        Section{visible:sub==="出口节点"
          Note{text:"使用另一台设备访问互联网。请选择你信任的出口节点。"}
@@ -345,7 +345,7 @@ ApplicationWindow{
      T{text:chosen.title||"";font.pixelSize:19;font.weight:700;Layout.fillWidth:true}
      Flickable{clip:true;Layout.fillWidth:true;Layout.preferredHeight:Math.min(w.height*0.48,desc.implicitHeight)
        contentHeight:desc.implicitHeight;contentWidth:width
-       T{id:desc;width:parent.width;wrapMode:Text.WrapAnywhere;text:chosen.body||"";font.pixelSize:14;color:dim}
+       T{id:desc;width:parent.width;wrapMode:Text.Wrap;text:chosen.body||"";font.pixelSize:14;color:dim}
      }
      RowLayout{
        B{visible:!!chosen.a;Layout.fillWidth:true;contentItem:T{text:"取消";horizontalAlignment:Text.AlignHCenter} onClicked:popup.close()}

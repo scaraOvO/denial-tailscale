@@ -9,7 +9,7 @@ from pathlib import Path
 from PySide6.QtCore import QObject, Signal, Slot, QTimer, QUrl, Qt
 from PySide6.QtGui import QGuiApplication, QDesktopServices, QIcon
 from PySide6.QtQml import QQmlApplicationEngine
-from core import snapshot, appearance, arguments, auth_url
+from core import snapshot, appearance, arguments, auth_url, ping_result
 
 ROOT = Path(__file__).resolve().parent
 CLI = "/usr/bin/tailscale"
@@ -121,10 +121,12 @@ class Controller(QObject):
                 # Never open a user-selected path or run diagnostics as root.
                 if not rc or privileged or action in ("send","receive","netcheck","ping"):break
                 if not any(s in out.lower() for s in ("access denied","permission denied","must be root","sudo tailscale","not authorized")):break
-            if rc:
+            if action=="ping":
+                self.result.emit(*ping_result(out,rc))
+            elif rc:
                 self.result.emit("操作未完成",safe_error(out))
             elif action=="profiles":self.profiles.emit(json.loads(out))
-            elif action in ("netcheck","ping"):self.result.emit("网络检测" if action=="netcheck" else "Ping",out.strip()[:2400])
+            elif action=="netcheck":self.result.emit("网络检测",out.strip()[:2400])
             elif action=="receive":self.result.emit("",f"新接收 {len(set(dest.iterdir())-before)} 个文件")
             else:self.result.emit("","发送完成" if action=="send" else "操作完成")
         except (ValueError,OSError) as e:self.result.emit("操作未完成",safe_error(str(e)))

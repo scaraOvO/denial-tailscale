@@ -77,8 +77,34 @@ def arguments(action, value="", path=""):
         if action=="exit":
             return ["set","--exit-node="+str(ip)]
         if action=="ping":
-            return ["ping","--c=3",str(ip)]
+            return ["ping","--until-direct=false","--c=3",str(ip)]
         f=Path(path)
         if f.is_absolute() and f.is_file():
             return ["file","cp",str(f),str(ip)+":" if ip.version==4 else "["+str(ip)+"]:"]
     raise ValueError("无效操作或文件不可用")
+
+
+def ping_result(output, returncode):
+    """A relayed pong still proves reachability, even when direct discovery fails."""
+    lines = output.strip().splitlines()
+    replies = [line.strip() for line in lines if line.strip().lower().startswith("pong from ")]
+    if not replies:
+        return "Ping 未收到回复", output.strip()[:1200] or f"进程退出码 {returncode}"
+    relayed = sum(bool(re.search(r" via (?:DERP\(|peer-relay|relay )", line, re.I)) for line in replies)
+    direct = any(re.search(r" via (?:\[|\d+\.)", line) for line in replies)
+    route = "中继 → 直连" if direct and relayed else "直连" if direct else "中继" if relayed else "已响应"
+    details = []
+    for i, line in enumerate(replies, 1):
+        path = line.partition(" via ")[2]
+        if path:
+            addr, sep, rtt = path.rpartition(" in ")
+            if sep:
+                label = addr if addr.startswith("DERP(") else "直连" if re.match(r"\[|\d+\.",addr) else addr
+                details.append(f"{i}   {label}   ·   {rtt}")
+                continue
+        details.append(line)
+    count = len(replies)
+    summary = f"收到 {count} / 3 次回复"
+    if relayed == count:
+        summary += "，设备可达，当前未直连。"
+    return f"Ping 成功 · {route}", summary+"\n\n"+"\n".join(details)

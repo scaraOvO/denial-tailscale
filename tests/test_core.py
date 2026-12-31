@@ -51,3 +51,13 @@ class Tests(TestCase):
             f.parent.mkdir()
             f.write_text('{"appearance":{"glass":{"appearance":"light"}}}')
             self.assertEqual(appearance(),"light")
+
+    def test_relay_is_reachable(self):
+        from core import ping_result
+        reply = "pong from demo (100.64.0.2) via DERP(fra) in 45ms\n"
+        title, body = ping_result(reply * 3 + "direct connection not established", 1)
+        self.assertEqual(title,"Ping 成功 · 中继")
+        self.assertIn("3 / 3", body)
+        self.assertIn("--until-direct=false", arguments("ping","100.64.0.2"))
+        self.assertIn("未收到", ping_result("timeout",1)[0])
+        self.assertIn("直连",ping_result(reply+"pong from demo via 192.0.2.1:2200 in 6ms",0)[0])
