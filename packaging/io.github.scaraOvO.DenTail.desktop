@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=DenTail
+GenericName=Tailscale client
+GenericName[zh_CN]=Tailscale 客户端
+Exec=dentail
+Icon=io.github.scaraOvO.DenTail
+Type=Application
+Terminal=false
+Categories=Network;Utility;
+Keywords=VPN;Tailscale;Taildrop;WireGuard;
