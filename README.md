@@ -18,7 +18,7 @@
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo apt install ./dentail_1.0.0-1_all.deb
+sudo apt install ./dentail_1.0.1-1_all.deb
 sudo systemctl enable --now tailscaled
 dentail
 ```
@@ -48,6 +48,7 @@ dentail
 ./build.sh
 python3 -m unittest discover -s tests
 python3 tests/layout.py
+python3 tests/login.py
 python3 main.py
 ```
 

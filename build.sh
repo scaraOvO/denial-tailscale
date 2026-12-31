@@ -17,10 +17,10 @@ printf '%s\n' '#!/bin/sh' 'exec /usr/bin/python3 /usr/lib/dentail/main.py' > "$d
 chmod 755 "$d/usr/bin/dentail"
 cat > "$d/DEBIAN/control" <<'END'
 Package: dentail
-Version: 1.0.0-1
+Version: 1.0.1-1
 Architecture: all
 Maintainer: scaraOvO <142085006+scaraOvO@users.noreply.github.com>
 Depends: tailscale, pkexec, python3 (>= 3.10), python3-pyside6.qtquick, python3-pyside6.qtqml, qt6-wayland, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-dialogs, qml6-module-qtquick-layouts, qml6-module-qtquick-templates, qml6-module-qtquick-window, qml6-module-qtqml-workerscript, qml6-module-qt-labs-folderlistmodel
 Description: Unofficial adaptive Tailscale GUI for Denial and Linux
 END
-dpkg-deb --root-owner-group --build "$d" dentail_1.0.0-1_all.deb
+dpkg-deb --root-owner-group --build "$d" dentail_1.0.1-1_all.deb

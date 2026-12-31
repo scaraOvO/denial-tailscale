@@ -51,9 +51,9 @@ ApplicationWindow{
  function info(title,desc){ask(title,desc,"")}
  function copy(t){api.copy(t);flash("已复制")}
  function deviceIcon(p){return ["android","ios"].includes((p.os||"").toLowerCase())?"smartphone":"monitor"}
- function action(){
+ function toggleTunnel(){
    if(auth){api.browse(auth);return}
-   if(busy)return
+   if(busy){flash("正在等待授权…");return}
    if(online)run("down")
    else if(s.state==="Unavailable")api.refresh()
    else if(s.state==="NeedsMachineAuth")api.browse("https://login.tailscale.com/admin/machines")
@@ -179,7 +179,7 @@ ApplicationWindow{
                enabled:!!auth||(!busy&&["Running","Stopped","NeedsLogin","NeedsMachineAuth","Unavailable"].includes(s.state))
                background:Rectangle{radius:26;color:ink}
                contentItem:T{text:parent.label;color:bg;font.weight:700;horizontalAlignment:Text.AlignHCenter}
-               onClicked:action()}
+               onClicked:w.toggleTunnel()}
            }
          }
          Note{visible:!!auth;text:"登录链接仅供本人使用。轻触下方按钮复制后，在浏览器中打开。"}
@@ -228,7 +228,7 @@ ApplicationWindow{
        Section{visible:tab===3&&!sub
          Caption{text:"账号"}
          Card{
-           Entry{label:s.me.user||"尚未登录";detail:s.network||"";sym:"users";tail:logged?"chevron-right":"arrow-up-right";onClicked:logged?run("profiles"):action()}
+           Entry{label:s.me.user||"尚未登录";detail:s.network||"";sym:"users";tail:logged?"chevron-right":"arrow-up-right";onClicked:logged?run("profiles"):w.toggleTunnel()}
            Entry{visible:logged;label:"添加账号";sym:"plus";onClicked:run("login")}
            Entry{visible:logged;label:"退出当前账号";sym:"log-out";danger:true;onClicked:ask("退出账号？","本设备将断开连接，之后需要重新登录。","logout")}
          }
@@ -245,7 +245,7 @@ ApplicationWindow{
            Entry{sym:"arrow-up-right";label:"管理控制台";onClicked:api.browse("https://login.tailscale.com/admin/machines")}
            Entry{sym:"key-round";label:"权限与安全";onClicked:info("权限与安全","连接和设置由系统的 tailscaled 管理。需要时会弹出系统授权。\n\n文件传输仅使用当前用户权限。若系统拒绝访问，可由管理员选择是否执行 sudo tailscale set --operator=$USER。该操作会授予用户持久的 Tailscale 管理权限。")}
          }
-         Note{text:"DenTail 1.0  ·  非官方客户端\nTailscale "+(s.version||"未检测到")}
+         Note{text:"DenTail 1.0.1  ·  非官方客户端\nTailscale "+(s.version||"未检测到")}
        }
        Section{visible:sub==="出口节点"
          Note{text:"使用另一台设备访问互联网。请选择你信任的出口节点。"}
